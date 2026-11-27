@@ -11,6 +11,7 @@ import java.util.TreeMap;
 import fr.cnes.sonar.report.model.Issue;
 import fr.cnes.sonar.report.model.Report;
 import fr.cnes.sonar.report.model.Rule;
+import fr.cnes.sonar.report.utils.MqrImpactHelper;
 import fr.cnes.sonar.report.utils.StringManager;
 
 /**
@@ -39,20 +40,25 @@ public class IssuesAdapter {
     }
 
     /**
-     * Getter for reversed ISSUES_SEVERITIES
+     * Getter for reversed ISSUES_SEVERITIES，輸出為 MQR 用字（數字欄位順序與 Standard 相同）
      * 
-     * @return reversed ISSUES_SEVERITIES
+     * @return reversed ISSUES_SEVERITIES mapped to MQR labels
      */
     public static List<String> getReversedIssuesSeverities() {
         List<String> issuesSeverities = new ArrayList<>(
                 Arrays.asList(StringManager.getProperty(ISSUES_SEVERITIES).split(",")));
         Collections.reverse(issuesSeverities);
-        return issuesSeverities;
+        final List<String> mqrSeverities = new ArrayList<>();
+        for (String severity : issuesSeverities) {
+            mqrSeverities.add(MqrImpactHelper.mapSeverityToMqr(severity));
+        }
+        return mqrSeverities;
     }
 
     /**
      * Prepare list of resources to be print in a table
      * Data are lines containing the number of issues by severity and type
+     * （計數仍依 Standard type／severity；列名與表頭改為 MQR 用字）
      * 
      * @param report report from which to extract resources
      * @return list of lists of strings
@@ -62,7 +68,9 @@ public class IssuesAdapter {
         final List<List<String>> results = new ArrayList<>();
 
         final List<String> types = new ArrayList<>(Arrays.asList(StringManager.getProperty(ISSUES_TYPES).split(",")));
-        final List<String> severities = getReversedIssuesSeverities();
+        final List<String> severities = new ArrayList<>(
+                Arrays.asList(StringManager.getProperty(ISSUES_SEVERITIES).split(",")));
+        Collections.reverse(severities);
 
         // accumulator for the number of occurrences for each severity
         LinkedHashMap<String, Integer> countPerSeverity = new LinkedHashMap<>();
@@ -80,8 +88,8 @@ public class IssuesAdapter {
                             countPerSeverity.get(issue.getSeverity()) + 1);
                 }
             }
-            // add data to the row
-            row.add(type);
+            // add data to the row（列名改 MQR；數字不變）
+            row.add(MqrImpactHelper.mapTypeToSoftwareQuality(type));
             for (String severity : severities) {
                 row.add(String.valueOf(countPerSeverity.get(severity)));
                 // reset the count
@@ -123,21 +131,21 @@ public class IssuesAdapter {
                 // add description
                 formattedIssue.add(rule.getHtmlDesc()
                         .replaceAll(DELETE_HTML_TAGS_REGEX, StringManager.EMPTY));
-                // add type
-                formattedIssue.add(rule.getType());
-                // add severity
-                formattedIssue.add(rule.getSeverity());
+                // add type（MQR 用字）
+                formattedIssue.add(MqrImpactHelper.mapTypeToSoftwareQuality(rule.getType()));
+                // add severity（MQR 用字）
+                formattedIssue.add(MqrImpactHelper.mapSeverityToMqr(rule.getSeverity()));
             } else if (issue != null) { // if if comes from an external analyzer
                 // add name
                 formattedIssue.add(issue.getRule());
                 // add description
                 formattedIssue.add(issue.getMessage()
                         .replaceAll(DELETE_HTML_TAGS_REGEX, StringManager.EMPTY));
-                // add type
-                formattedIssue.add(issue.getType());
-                // add severity
-                formattedIssue.add(issue.getSeverity());
-            }else { // else set just known information
+                // add type（MQR 用字）
+                formattedIssue.add(MqrImpactHelper.mapTypeToSoftwareQuality(issue.getType()));
+                // add severity（MQR 用字）
+                formattedIssue.add(MqrImpactHelper.mapSeverityToMqr(issue.getSeverity()));
+            } else { // else set just known information
                 // add name
                 formattedIssue.add(v.getKey());
                 // add description

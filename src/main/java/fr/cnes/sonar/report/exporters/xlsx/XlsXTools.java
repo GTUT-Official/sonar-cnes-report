@@ -2,6 +2,7 @@ package fr.cnes.sonar.report.exporters.xlsx;
 
 import fr.cnes.sonar.report.model.Issue;
 import fr.cnes.sonar.report.model.SecurityHotspot;
+import fr.cnes.sonar.report.utils.MqrImpactHelper;
 import fr.cnes.sonar.report.utils.StringManager;
 
 import org.apache.poi.ss.SpreadsheetVersion;
@@ -274,8 +275,10 @@ public final class XlsXTools {
                 // adding resources
                 row.createCell(RULE_ID_INDEX).setCellValue(issue.getRule());
                 row.createCell(MESSAGE_INDEX).setCellValue(issue.getMessage());
-                row.createCell(ISSUE_TYPE_INDEX).setCellValue(issue.getType());
-                row.createCell(ISSUE_SEVERITY_INDEX).setCellValue(issue.getSeverity());
+                row.createCell(ISSUE_TYPE_INDEX).setCellValue(
+                        MqrImpactHelper.mapTypeToSoftwareQuality(issue.getType()));
+                row.createCell(ISSUE_SEVERITY_INDEX).setCellValue(
+                        MqrImpactHelper.mapSeverityToMqr(issue.getSeverity()));
                 row.createCell(ISSUE_LANGUAGE_INDEX).setCellValue(issue.getLanguage());
                 row.createCell(ISSUE_FILE_INDEX).setCellValue(issue.getComponent());
                 row.createCell(ISSUE_LINE_INDEX).setCellValue(issue.getLine());

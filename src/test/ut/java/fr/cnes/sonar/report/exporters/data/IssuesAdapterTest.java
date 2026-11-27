@@ -34,16 +34,16 @@ import fr.cnes.sonar.report.model.Rule;
 public class IssuesAdapterTest {
 
     /**
-     * Test that the issues severities list is returned in reverse order
+     * Test that the issues severities list is returned in reverse order as MQR labels
      */
     @Test
     public void getReversedIssuesSeveritiesTest() {
-        List<String> expected = Arrays.asList("INFO", "MINOR", "MAJOR", "CRITICAL", "BLOCKER");
+        List<String> expected = Arrays.asList("INFO", "LOW", "MEDIUM", "HIGH", "BLOCKER");
         Assert.assertEquals(expected, IssuesAdapter.getReversedIssuesSeverities());
     }
 
     /**
-     * Test that summary issues status is correctly generated
+     * Test that summary counts stay identical to Standard buckets, only labels become MQR
      */
     @Test
     public void getTypesTest() {
@@ -53,14 +53,14 @@ public class IssuesAdapterTest {
 
         // No issues in report
         List<List<String>> expected = new ArrayList<>();
-        expected.add(Arrays.asList("BUG", "0", "0", "0", "0", "0"));
-        expected.add(Arrays.asList("VULNERABILITY", "0", "0", "0", "0", "0"));
-        expected.add(Arrays.asList("CODE_SMELL", "0", "0", "0", "0", "0"));
+        expected.add(Arrays.asList("RELIABILITY", "0", "0", "0", "0", "0"));
+        expected.add(Arrays.asList("SECURITY", "0", "0", "0", "0", "0"));
+        expected.add(Arrays.asList("MAINTAINABILITY", "0", "0", "0", "0", "0"));
         Mockito.when(report.getIssues()).thenReturn(issues);
         Mockito.when(issues.getIssuesList()).thenReturn(mockedValue);
         Assert.assertEquals(expected, IssuesAdapter.getTypes(report));
 
-        // Add some issues
+        // Add some issues（仍以 Standard type／severity 計數）
         Issue issueBugMajor = new Issue();
         issueBugMajor.setType("BUG");
         issueBugMajor.setSeverity("MAJOR");
@@ -83,16 +83,16 @@ public class IssuesAdapterTest {
         mockedValue.add(issueVulnInfo);
         Mockito.when(issues.getIssuesList()).thenReturn(mockedValue);
 
-        // Check if result is OK with some issues
+        // 數字與舊版相同，僅標籤改名
         expected = new ArrayList<>();
-        expected.add(Arrays.asList("BUG", "0", "0", "1", "0", "0"));
-        expected.add(Arrays.asList("VULNERABILITY", "1", "0", "0", "0", "0"));
-        expected.add(Arrays.asList("CODE_SMELL", "0", "1", "0", "2", "0"));
+        expected.add(Arrays.asList("RELIABILITY", "0", "0", "1", "0", "0"));
+        expected.add(Arrays.asList("SECURITY", "1", "0", "0", "0", "0"));
+        expected.add(Arrays.asList("MAINTAINABILITY", "0", "1", "0", "2", "0"));
         Assert.assertEquals(expected, IssuesAdapter.getTypes(report));
     }
 
     /**
-     * Test if issues detailed list is correctly generated
+     * Test if issues detailed list is correctly generated with MQR labels only
      */
     @Test
     public void getIssuesTest() {
@@ -129,10 +129,10 @@ public class IssuesAdapterTest {
         Mockito.when(report.getRule("test-external")).thenReturn(null);
         Mockito.when(report.getRule("fake")).thenReturn(null);
 
-        // Check result
-        expected.add(Arrays.asList("test-rule", "description", "CODE_SMELL", "MINOR", "42"));
+        // Check result（數字欄不變，Type／Severity 僅改用字）
+        expected.add(Arrays.asList("test-rule", "description", "MAINTAINABILITY", "LOW", "42"));
         expected.add(Arrays.asList("fake", "?", "?", "?", "234"));
-        expected.add(Arrays.asList("test-external", "Test description", "BUG", "MAJOR", "1"));
+        expected.add(Arrays.asList("test-external", "Test description", "RELIABILITY", "MEDIUM", "1"));
         Assert.assertEquals(expected, IssuesAdapter.getIssues(report));
     }
 }

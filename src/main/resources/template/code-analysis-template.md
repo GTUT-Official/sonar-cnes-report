@@ -69,7 +69,7 @@ $VOLUME
 
 ## Issues
 
-### Issues count by severity and types
+### Issues count by severity and software qualities
 
 $ISSUES_COUNT
 

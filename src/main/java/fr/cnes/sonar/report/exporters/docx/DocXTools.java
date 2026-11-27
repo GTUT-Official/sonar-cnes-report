@@ -22,6 +22,7 @@ import fr.cnes.sonar.report.model.Report;
 import fr.cnes.sonar.report.model.TimeFacets;
 import fr.cnes.sonar.report.model.Value;
 import fr.cnes.sonar.report.model.TimeValue;
+import fr.cnes.sonar.report.utils.MqrImpactHelper;
 import fr.cnes.sonar.report.utils.StringManager;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.openxml4j.exceptions.OpenXML4JException;
@@ -131,11 +132,11 @@ public final class DocXTools {
             final String currentChartTitle = chartSpace.getTitle();
             // fill the pie chart with issues count by severity
             if(currentChartTitle.contains(SEVERITY_TABLE_PLACEHOLDER)) {
-                chartSpace.setValues(dataPerSeverity);
+                chartSpace.setValues(MqrImpactHelper.mapFacetValues(dataPerSeverity, true));
                 chartSpace.setTitle(StringManager.string(CHART_SEVERITY_TITLE));
             // fill the pie chart with issues count by type
             } else if(currentChartTitle.contains(TYPE_TABLE_PLACEHOLDER)) {
-                chartSpace.setValues(dataPerType);
+                chartSpace.setValues(MqrImpactHelper.mapFacetValues(dataPerType, false));
                 chartSpace.setTitle(StringManager.string(CHART_TYPE_TITLE));
             // fill the scatter chart with the evolution of the number of issues
             } else if(currentChartTitle.contains(VIOLATIONS_CHART_PLACEHOLDER)) {
